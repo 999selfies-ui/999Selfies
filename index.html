@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>999 Selfies - Interactive Globe</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+        
+        header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        #globe-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 80px;
+        }
+        
+        #globe-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        
+        #globe-canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>999 Selfies Globe</h1>
+        <nav>
+            <a href="gallery.html">Gallery</a>
+        </nav>
+    </header>
+    
+    <div id="globe-container">
+        <canvas id="globe-canvas"></canvas>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Globe with 999 hexagons - Google Earth style
+        class HexagonGlobe {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.globe = null;
+                
+                // Google Earth-like controls
+                this.isDragging = false;
+                this.previousMousePosition = { x: 0, y: 0 };
+                this.rotationX = 0;
+                this.rotationY = 0;
+                this.velocityX = 0;
+                this.velocityY = 0;
+                this.friction = 0.95;
+                this.zoom = 0;
+                this.minZoom = -8;
+                this.maxZoom = 8;
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupScene();
+                this.createGlobe();
+                this.setupEventListeners();
+                this.animate();
+            }
+            
+            setupScene() {
+                const canvas = document.getElementById('globe-canvas');
+                
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.renderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas, 
+                    antialias: true,
+                    alpha: false  // Disable transparency for debugging
+                });
+                
+                this.renderer.setSize(window.innerWidth, window.innerHeight - 80);
+                this.renderer.setClearColor(0x1a1a1a, 1); // Dark background for contrast
+                
+                this.camera.position.z = 6;
+                this.camera.position.y = 0;
+                this.camera.position.x = 0;
+                
+                // Add some debugging
+                console.log('Scene setup complete');
+            }
+            
+            createGlobe() {
+                this.globe = new THREE.Group();
+                this.hexagons = [];
+                
+                const radius = 4;
+                const hexSize = 0.3;
+                
+                // Load the selfie image
+                const textureLoader = new THREE.TextureLoader();
+                const selfieTexture = textureLoader.load('images/selfies/selfie001.png', 
+                    function(texture) {
+                        console.log('Selfie texture loaded successfully');
+                    },
+                    undefined,
+                    function(error) {
+                        console.error('Error loading selfie texture:', error);
+                    }
+                );
+                
+                // Calculate how many hexagons should have images (30%)
+                const totalHexagons = 999;
+                const hexagonsWithImages = Math.floor(totalHexagons * 0.3); // 30% = ~300 hexagons
+                
+                // Create array of indices and shuffle for random selection
+                const indices = Array.from({length: totalHexagons}, (_, i) => i);
+                for (let i = indices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indices[i], indices[j]] = [indices[j], indices[i]];
+                }
+                const imageIndices = indices.slice(0, hexagonsWithImages);
+                
+                // Create 999 hexagonal tiles in honeycomb pattern
+                for (let i = 0; i < 999; i++) {
+                    // Use Fibonacci spiral for even distribution
+                    const goldenRatio = (1 + Math.sqrt(5)) / 2;
+                    const theta = 2 * Math.PI * i / goldenRatio;
+                    const phi = Math.acos(1 - 2 * i / 999);
+                    
+                    const x = Math.sin(phi) * Math.cos(theta);
+                    const y = Math.sin(phi) * Math.sin(theta);
+                    const z = Math.cos(phi);
+                    
+                    // Create hexagonal geometry
+                    const hexGeometry = new THREE.CylinderGeometry(hexSize, hexSize, 0.01, 6);
+                    
+                    // Check if this hexagon should have an image
+                    const hasImage = imageIndices.includes(i);
+                    
+                    let hexMaterial;
+                    if (hasImage) {
+                        // Create material with selfie image - with fallback color
+                        hexMaterial = new THREE.MeshBasicMaterial({ 
+                            map: selfieTexture,
+                            color: 0x00ff00, // Green fallback color if texture fails
+                            transparent: true,
+                            opacity: 0.9,
+                            side: THREE.DoubleSide
+                        });
+                    } else {
+                        // Create transparent wireframe material
+                        hexMaterial = new THREE.MeshBasicMaterial({ 
+                            color: 0xffffff,
+                            transparent: true,
+                            opacity: 0.1,
+                            wireframe: true,
+                            wireframeLinewidth: 1
+                        });
+                    }
+                    
+                    const hexagon = new THREE.Mesh(hexGeometry, hexMaterial);
+                    hexagon.position.set(x * radius, y * radius, z * radius);
+                    
+                    // Orient hexagon to face outward from sphere center
+                    hexagon.lookAt(x * (radius + 1), y * (radius + 1), z * (radius + 1));
+                    hexagon.rotateX(Math.PI / 2);
+                    
+                    // Add user data for interaction
+                    hexagon.userData = {
+                        id: i + 1,
+                        index: i,
+                        originalScale: 1,
+                        isHovered: false,
+                        hasImage: hasImage
+                    };
+                    
+                    // Add event listeners for interaction
+                    hexagon.onHover = () => this.onHexagonHover(hexagon);
+                    hexagon.onClick = () => this.onHexagonClick(hexagon);
+                    
+                    this.hexagons.push(hexagon);
+                    this.globe.add(hexagon);
+                }
+                
+                // Add lighting for better visibility
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(5, 5, 5);
+                this.scene.add(directionalLight);
+                
+                this.scene.add(this.globe);
+                console.log(`Created 999 hexagonal tiles with ${hexagonsWithImages} having selfie images`);
+                console.log('Image indices:', imageIndices.slice(0, 10)); // Show first 10 indices with images
+            }
+            
+            setupEventListeners() {
+                const canvas = document.getElementById('globe-canvas');
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                this.hoveredHexagon = null;
+                
+                // Mouse down - start dragging
+                canvas.addEventListener('mousedown', (event) => {
+                    if (event.button === 0) { // Left mouse button
+                        this.isDragging = true;
+                        this.previousMousePosition = { x: event.clientX, y: event.clientY };
+                        this.velocityX = 0;
+                        this.velocityY = 0;
+                        canvas.style.cursor = 'grabbing';
+                    }
+                });
+                
+                // Mouse up - stop dragging
+                canvas.addEventListener('mouseup', (event) => {
+                    if (event.button === 0) {
+                        this.isDragging = false;
+                        canvas.style.cursor = 'grab';
+                    }
+                });
+                
+                // Mouse move - rotate globe with momentum and handle hover
+                canvas.addEventListener('mousemove', (event) => {
+                    if (this.isDragging) {
+                        const deltaMove = {
+                            x: event.clientX - this.previousMousePosition.x,
+                            y: event.clientY - this.previousMousePosition.y
+                        };
+                        
+                        // Calculate velocity for momentum
+                        this.velocityY = deltaMove.x * 0.008;
+                        this.velocityX = deltaMove.y * 0.008;
+                        
+                        this.previousMousePosition = { x: event.clientX, y: event.clientY };
+                    } else {
+                        // Handle hover effects
+                        this.updateMousePosition(event);
+                        this.handleHover();
+                    }
+                });
+                
+                // Mouse click - handle hexagon clicks
+                canvas.addEventListener('click', (event) => {
+                    if (!this.isDragging) {
+                        this.updateMousePosition(event);
+                        this.handleClick();
+                    }
+                });
+                
+                // Mouse leave - stop dragging
+                canvas.addEventListener('mouseleave', () => {
+                    this.isDragging = false;
+                    canvas.style.cursor = 'grab';
+                    this.clearHover();
+                });
+                
+                // Zoom with mouse wheel
+                canvas.addEventListener('wheel', (event) => {
+                    event.preventDefault();
+                    this.zoom += event.deltaY * 0.002;
+                    this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom));
+                    this.camera.position.z = 8 + this.zoom * 3;
+                });
+                
+                // Prevent context menu
+                canvas.addEventListener('contextmenu', (event) => {
+                    event.preventDefault();
+                });
+                
+                // Touch events for mobile
+                canvas.addEventListener('touchstart', (event) => {
+                    event.preventDefault();
+                    if (event.touches.length === 1) {
+                        this.isDragging = true;
+                        this.previousMousePosition = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+                        this.velocityX = 0;
+                        this.velocityY = 0;
+                    }
+                });
+                
+                canvas.addEventListener('touchmove', (event) => {
+                    event.preventDefault();
+                    if (this.isDragging && event.touches.length === 1) {
+                        const deltaMove = {
+                            x: event.touches[0].clientX - this.previousMousePosition.x,
+                            y: event.touches[0].clientY - this.previousMousePosition.y
+                        };
+                        
+                        this.velocityY = deltaMove.x * 0.008;
+                        this.velocityX = deltaMove.y * 0.008;
+                        
+                        this.previousMousePosition = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+                    }
+                });
+                
+                canvas.addEventListener('touchend', (event) => {
+                    event.preventDefault();
+                    this.isDragging = false;
+                });
+                
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight - 80);
+                });
+            }
+            
+            updateMousePosition(event) {
+                const rect = this.renderer.domElement.getBoundingClientRect();
+                this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            }
+            
+            handleHover() {
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObjects(this.hexagons);
+                
+                if (intersects.length > 0) {
+                    const hexagon = intersects[0].object;
+                    if (this.hoveredHexagon !== hexagon) {
+                        this.clearHover();
+                        this.hoveredHexagon = hexagon;
+                        this.onHexagonHover(hexagon);
+                    }
+                } else {
+                    this.clearHover();
+                }
+            }
+            
+            handleClick() {
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObjects(this.hexagons);
+                
+                if (intersects.length > 0) {
+                    const hexagon = intersects[0].object;
+                    this.onHexagonClick(hexagon);
+                }
+            }
+            
+            onHexagonHover(hexagon) {
+                hexagon.userData.isHovered = true;
+                hexagon.scale.setScalar(1.2); // Enlarge on hover
+                document.body.style.cursor = 'pointer';
+            }
+            
+            onHexagonClick(hexagon) {
+                const userData = hexagon.userData;
+                console.log(`Clicked hexagon ${userData.id}`);
+                
+                if (userData.hasImage) {
+                    // Display user info for hexagons with selfie images
+                    alert(`Hexagon ${userData.id} - SELFIE AVAILABLE!\nUser: User${userData.id}\nPrice Paid: $${(Math.random() * 1000).toFixed(2)}\nStatus: Active`);
+                } else {
+                    // Display info for empty hexagons
+                    alert(`Hexagon ${userData.id} - AVAILABLE!\nPrice: $${(Math.random() * 500 + 100).toFixed(2)}\nStatus: For Sale`);
+                }
+            }
+            
+            clearHover() {
+                if (this.hoveredHexagon) {
+                    this.hoveredHexagon.userData.isHovered = false;
+                    this.hoveredHexagon.scale.setScalar(1); // Reset scale
+                    this.hoveredHexagon = null;
+                    document.body.style.cursor = 'grab';
+                }
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                // Google Earth-like momentum and friction
+                if (!this.isDragging) {
+                    // Apply friction to velocity
+                    this.velocityX *= this.friction;
+                    this.velocityY *= this.friction;
+                    
+                    // Stop very small movements
+                    if (Math.abs(this.velocityX) < 0.001) this.velocityX = 0;
+                    if (Math.abs(this.velocityY) < 0.001) this.velocityY = 0;
+                    
+                    // Add slow automatic rotation when idle
+                    if (Math.abs(this.velocityX) < 0.001 && Math.abs(this.velocityY) < 0.001) {
+                        this.velocityY += 0.002; // Slow automatic rotation
+                    }
+                }
+                
+                // Apply rotation with momentum
+                this.rotationX += this.velocityX;
+                this.rotationY += this.velocityY;
+                
+                // Constrain vertical rotation to prevent flipping
+                this.rotationX = Math.max(-Math.PI/2, Math.min(Math.PI/2, this.rotationX));
+                
+                // Apply rotations to globe
+                this.globe.rotation.x = this.rotationX;
+                this.globe.rotation.y = this.rotationY;
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+        
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new HexagonGlobe();
+        });
+    </script>
+</body>
+</html>

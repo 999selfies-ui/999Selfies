@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>999 Selfies - Gallery</title>
+    <link rel="stylesheet" href="style/main.css">
+</head>
+<body class="gallery-page">
+    <header>
+        <h1>999 Selfies Gallery</h1>
+        <nav>
+            <a href="index.html">Back to Globe</a>
+        </nav>
+    </header>
+    
+    <main id="gallery-container">
+        <div id="gallery-grid">
+            <!-- Selfies will be dynamically loaded here -->
+        </div>
+    </main>
+    
+    <div id="lightbox" class="hidden">
+        <div class="lightbox-content">
+            <span class="close">&times;</span>
+            <img id="lightbox-image" src="" alt="">
+            <div class="lightbox-info">
+                <h3 id="lightbox-title"></h3>
+                <p id="lightbox-description"></p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/gallery.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>999SELFIES - Interactive Globe</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">999SELFIES</h1>
+            <p class="subtitle">Upload your selfie to join the interactive globe</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-card">
+                    <h2>Upload Your Selfie</h2>
+                    <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="selfieFile" name="selfie" accept="image/*" required>
+                            <label for="selfieFile" class="file-input-label">
+                                <span class="file-input-text">Choose your selfie</span>
+                                <span class="file-input-icon">📸</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="upload-btn" id="uploadBtn">
+                            <span class="btn-text">Upload to Globe</span>
+                            <span class="btn-loading" style="display: none;">Uploading...</span>
+                        </button>
+                    </form>
+                    
+                    <!-- Upload Status -->
+                    <div id="uploadStatus" class="upload-status" style="display: none;">
+                        <div class="status-message"></div>
+                        <div id="imagePreview" class="image-preview" style="display: none;">
+                            <img id="previewImg" src="" alt="Uploaded selfie">
+                            <p class="preview-text">Your selfie is now part of the globe!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Globe Section -->
+            <section class="globe-section">
+                <div class="globe-container">
+                    <canvas id="globeCanvas"></canvas>
+                    <div class="globe-info">
+                        <p>Interactive 3D Globe</p>
+                        <p>Drag to rotate • Scroll to zoom</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 999SELFIES. Join the global selfie community.</p>
+        </footer>
+    </div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="sphere.js"></script>
+    <script src="upload.js"></script>
+</body>
+</html>

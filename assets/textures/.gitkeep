@@ -1,0 +1,4 @@
+# This directory will contain texture files for the globe
+# - earth-texture.jpg (high-resolution earth texture)
+# - background-images/ (various background images)
+# - bump-maps/ (for 3D globe surface details)

@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "total_selfies": 999,
+    "created_date": "2025-01-07",
+    "description": "Collection of 999 selfies from around the world",
+    "version": "1.0"
+  },
+  "selfies": [
+    {
+      "id": 1,
+      "filename": "selfie001.jpg",
+      "title": "Selfie #1",
+      "description": "The first selfie in our collection, captured in a moment of joy and discovery.",
+      "location": "New York, USA",
+      "coordinates": {
+        "lat": 40.7128,
+        "lng": -74.0060
+      },
+      "date": "2020-01-15",
+      "tags": ["urban", "city", "landmark"],
+      "user_info": {
+        "name": "Anonymous",
+        "age_range": "25-35",
+        "country": "USA"
+      }
+    },
+    {
+      "id": 2,
+      "filename": "selfie002.jpg",
+      "title": "Selfie #2",
+      "description": "A beautiful moment captured during golden hour, showcasing the natural beauty of the location.",
+      "location": "London, UK",
+      "coordinates": {
+        "lat": 51.5074,
+        "lng": -0.1278
+      },
+      "date": "2020-02-03",
+      "tags": ["historic", "architecture", "golden_hour"],
+      "user_info": {
+        "name": "Anonymous",
+        "age_range": "18-25",
+        "country": "UK"
+      }
+    }
+  ],
+  "locations": [
+    {
+      "name": "New York, USA",
+      "coordinates": {
+        "lat": 40.7128,
+        "lng": -74.0060
+      },
+      "selfie_count": 45
+    },
+    {
+      "name": "London, UK",
+      "coordinates": {
+        "lat": 51.5074,
+        "lng": -0.1278
+      },
+      "selfie_count": 38
+    },
+    {
+      "name": "Tokyo, Japan",
+      "coordinates": {
+        "lat": 35.6762,
+        "lng": 139.6503
+      },
+      "selfie_count": 42
+    },
+    {
+      "name": "Paris, France",
+      "coordinates": {
+        "lat": 48.8566,
+        "lng": 2.3522
+      },
+      "selfie_count": 35
+    },
+    {
+      "name": "Sydney, Australia",
+      "coordinates": {
+        "lat": -33.8688,
+        "lng": 151.2093
+      },
+      "selfie_count": 28
+    }
+  ],
+  "statistics": {
+    "countries_represented": 45,
+    "cities_represented": 120,
+    "date_range": {
+      "earliest": "2020-01-01",
+      "latest": "2024-12-31"
+    },
+    "most_common_tags": [
+      "urban",
+      "nature",
+      "landmark",
+      "architecture",
+      "golden_hour",
+      "sunset",
+      "city",
+      "historic"
+    ]
+  }
+}

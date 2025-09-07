@@ -1,0 +1,33 @@
+{
+  "name": "999selfies",
+  "version": "1.0.0",
+  "description": "3D Interactive Globe with 999 Selfie Hexagons - Vercel Ready",
+  "main": "public/index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Build complete'",
+    "start": "vercel dev"
+  },
+  "keywords": [
+    "3d",
+    "globe",
+    "selfies",
+    "threejs",
+    "interactive",
+    "hexagons",
+    "vercel",
+    "cloudinary"
+  ],
+  "author": "999SELFIES Project",
+  "license": "MIT",
+  "dependencies": {
+    "cloudinary": "^1.41.0",
+    "formidable": "^3.5.1"
+  },
+  "devDependencies": {
+    "vercel": "^32.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
